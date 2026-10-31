@@ -12,6 +12,7 @@ import { SizeService } from "../size/size.service";
 import { BannerRequestService } from "../bannerRequest/bannerRequest.service";
 import { PromoBannerRequestService } from "../promoBannerRequest/promoBannerRequest.service";
 import VendorAnalyticsService from "../vendorAnalytics/vendorAnalytics.service";
+import { uploadImageToBlob } from "../../services/imageUpload.service";
 
 
 export const vendorController = {
@@ -76,24 +77,41 @@ export const vendorController = {
     }
   ),
 
+
   // createProduct: asyncHandler(
   //   async (
   //     req: AuthRequest,
   //     res: Response
   //   ) => {
+  //     const files = req.files as {
+  //       thumbnail?: Express.Multer.File[];
+  //       images?: Express.Multer.File[];
+  //     };
 
-  //     if (!req.file) {
+  //     const thumbnail =
+  //       files?.thumbnail?.[0]?.path;
+
+  //     const images =
+  //       files?.images?.map((file) => file.path) || [];
+
+  //     if (!thumbnail) {
   //       throw new AppError(
   //         "Thumbnail is required",
   //         400
   //       );
   //     }
 
+  //     // const variants = req.body.variants
+  //     //   ? JSON.parse(req.body.variants)
+  //     //   : [];
+
   //     const product =
   //       await vendorService.createProduct(
   //         {
   //           ...req.body,
-  //           thumbnail: req.file.path,
+  //           thumbnail,
+  //           images,
+  //           // variants,
   //         },
   //         req.user!.id,
   //         req.user!.role
@@ -108,70 +126,44 @@ export const vendorController = {
   //   }
   // ),
 
-  // createProduct: asyncHandler(
-  //   async (
-  //     req: AuthRequest,
-  //     res: Response
-  //   ) => {
-  //     const product =
-  //       await vendorService.createProduct(
-  //         req.body,
-  //         req.user!.id,
-  //         req.user!.role
-  //       );
-
-  //     res.status(201).json({
-  //       success: true,
-  //       message:
-  //         "Product created successfully",
-  //       data: product,
-  //     });
-  //   }
-  // ),
 
   createProduct: asyncHandler(
-    async (
-      req: AuthRequest,
-      res: Response
-    ) => {
-      const files = req.files as {
-        thumbnail?: Express.Multer.File[];
-        images?: Express.Multer.File[];
-      };
+    async (req: AuthRequest, res: Response) => {
+      const files = req.files as
+        | {
+            thumbnail?: Express.Multer.File[];
+            images?: Express.Multer.File[];
+          }
+        | undefined;
 
-      const thumbnail =
-        files?.thumbnail?.[0]?.path;
+      const thumbnailFile = files?.thumbnail?.[0];
+      const imageFiles = files?.images ?? [];
 
-      const images =
-        files?.images?.map((file) => file.path) || [];
-
-      if (!thumbnail) {
-        throw new AppError(
-          "Thumbnail is required",
-          400
-        );
+      if (!thumbnailFile) {
+        throw new AppError("Thumbnail is required", 400);
       }
 
-      // const variants = req.body.variants
-      //   ? JSON.parse(req.body.variants)
-      //   : [];
+      // Upload thumbnail to Vercel Blob
+      const thumbnail = await uploadImageToBlob(thumbnailFile);
 
-      const product =
-        await vendorService.createProduct(
-          {
-            ...req.body,
-            thumbnail,
-            images,
-            // variants,
-          },
-          req.user!.id,
-          req.user!.role
-        );
+      // Upload additional images and get their URLs
+      const images = await Promise.all(
+        imageFiles.map((file) => uploadImageToBlob(file))
+      );
+
+      const product = await vendorService.createProduct(
+        {
+          ...req.body,
+          thumbnail,
+          images,
+        },
+        req.user!.id,
+        req.user!.role
+      );
 
       res.status(201).json({
         success: true,
-        message:
-          "Product created successfully",
+        message: "Product created successfully",
         data: product,
       });
     }

@@ -8,26 +8,49 @@ import { asyncHandler } from "../../utils/asyncHandler";
 
 import { AppError } from "../../utils/AppError";
 import { VariantService } from "../variant/variant.service";
+import { uploadImageToBlob } from "../../services/imageUpload.service";
 
 export const productController = {
-  create: asyncHandler(
-    async (
-      req: AuthRequest,
-      res: Response
-    ) => {
-      const product =
-        await productService.create(
-          req.body,
-          req.user!.id,
-          req.user!.role
-        );
+  // create: asyncHandler(
+  //   async (
+  //     req: AuthRequest,
+  //     res: Response
+  //   ) => {
+  //     const product =
+  //       await productService.create(
+  //         req.body,
+  //         req.user!.id,
+  //         req.user!.role
+  //       );
 
-      res.status(201).json({
-        success: true,
-        data: product,
-      });
+  //     res.status(201).json({
+  //       success: true,
+  //       data: product,
+  //     });
+  //   }
+  // ),
+
+  create: asyncHandler(
+  async (req: AuthRequest, res: Response) => {
+    const data = { ...req.body };
+
+    // Upload the product thumbnail if a file was provided.
+    if (req.file) {
+      data.thumbnail = await uploadImageToBlob(req.file);
     }
-  ),
+
+    const product = await productService.create(
+      data,
+      req.user!.id,
+      req.user!.role
+    );
+
+    res.status(201).json({
+      success: true,
+      data: product,
+    });
+  }
+),
 
   getAll: asyncHandler(
     async (

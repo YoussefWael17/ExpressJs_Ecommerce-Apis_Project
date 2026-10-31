@@ -217,159 +217,159 @@ export const vendorService = {
   |--------------------------------------------------------------------------
   */
 
-  createProduct: async (
-  data: any,
-  vendorId: string,
-  role: string
-) => {
-  if (role !== "VENDOR") {
-    throw new AppError(
-      "Only vendors can create products",
-      403
-    );
-  }
+//   createProduct: async (
+//   data: any,
+//   vendorId: string,
+//   role: string
+// ) => {
+//   if (role !== "VENDOR") {
+//     throw new AppError(
+//       "Only vendors can create products",
+//       403
+//     );
+//   }
 
-  const slug = slugify(data.title, {
-    lower: true,
-    strict: true,
-    trim: true,
-  });
+//   const slug = slugify(data.title, {
+//     lower: true,
+//     strict: true,
+//     trim: true,
+//   });
 
-  const exists = await prisma.product.findFirst({
-    where: {
-      OR: [
-        { title: data.title },
-        { slug },
-      ],
-    },
-  });
+//   const exists = await prisma.product.findFirst({
+//     where: {
+//       OR: [
+//         { title: data.title },
+//         { slug },
+//       ],
+//     },
+//   });
 
-  if (exists) {
-    throw new AppError(
-      "Product already exists",
-      400
-    );
-  }
+//   if (exists) {
+//     throw new AppError(
+//       "Product already exists",
+//       400
+//     );
+//   }
 
-  const category =
-    await prisma.category.findUnique({
-      where: {
-        id: data.categoryId,
-      },
-    });
+//   const category =
+//     await prisma.category.findUnique({
+//       where: {
+//         id: data.categoryId,
+//       },
+//     });
 
-  if (!category) {
-    throw new AppError(
-      "Category not found",
-      404
-    );
-  }
+//   if (!category) {
+//     throw new AppError(
+//       "Category not found",
+//       404
+//     );
+//   }
 
-  const isActive =
-    data.isActive === "true";
+//   const isActive =
+//     data.isActive === "true";
 
-  const salePercentage =
-    data.salePercentage
-      ? Number(data.salePercentage)
-      : null;
+//   const salePercentage =
+//     data.salePercentage
+//       ? Number(data.salePercentage)
+//       : null;
 
-  const saleStartDate =
-    data.saleStartDate
-      ? new Date(data.saleStartDate)
-      : null;
+//   const saleStartDate =
+//     data.saleStartDate
+//       ? new Date(data.saleStartDate)
+//       : null;
   
-  const saleEndDate =
-    data.saleEndDate
-      ? new Date(data.saleEndDate)
-      : null;
+//   const saleEndDate =
+//     data.saleEndDate
+//       ? new Date(data.saleEndDate)
+//       : null;
 
-  const hasSaleData =
-    salePercentage ||
-    saleStartDate ||
-    saleEndDate;
+//   const hasSaleData =
+//     salePercentage ||
+//     saleStartDate ||
+//     saleEndDate;
 
-  const allSaleData =
-    salePercentage &&
-    saleStartDate &&
-    saleEndDate;
+//   const allSaleData =
+//     salePercentage &&
+//     saleStartDate &&
+//     saleEndDate;
 
-  if (hasSaleData && !allSaleData) {
-    throw new AppError(
-      "salePercentage, saleStartDate and saleEndDate are required together",
-      400
-    );
-  }
+//   if (hasSaleData && !allSaleData) {
+//     throw new AppError(
+//       "salePercentage, saleStartDate and saleEndDate are required together",
+//       400
+//     );
+//   }
 
-  if (
-    salePercentage &&
-    (salePercentage <= 0 ||
-      salePercentage > 100)
-  ) {
-    throw new AppError(
-      "Sale percentage must be between 1 and 100",
-      400
-    );
-  }
+//   if (
+//     salePercentage &&
+//     (salePercentage <= 0 ||
+//       salePercentage > 100)
+//   ) {
+//     throw new AppError(
+//       "Sale percentage must be between 1 and 100",
+//       400
+//     );
+//   }
 
-  if (
-    saleEndDate &&
-    saleEndDate <= new Date()
-  ) {
-    throw new AppError(
-      "Sale end date must be in the future",
-      400
-    );
-  }
+//   if (
+//     saleEndDate &&
+//     saleEndDate <= new Date()
+//   ) {
+//     throw new AppError(
+//       "Sale end date must be in the future",
+//       400
+//     );
+//   }
 
-  if (
-    saleStartDate &&
-    saleEndDate &&
-    saleStartDate >= saleEndDate
-  ) {
-    throw new AppError(
-      "Sale start date must be before sale end date",
-      400
-    );
-  }
+//   if (
+//     saleStartDate &&
+//     saleEndDate &&
+//     saleStartDate >= saleEndDate
+//   ) {
+//     throw new AppError(
+//       "Sale start date must be before sale end date",
+//       400
+//     );
+//   }
 
-  return prisma.product.create({
-    data: {
-      title: data.title,
-      slug,
-      description: data.description,
-      thumbnail: data.thumbnail,
+//   return prisma.product.create({
+//     data: {
+//       title: data.title,
+//       slug,
+//       description: data.description,
+//       thumbnail: data.thumbnail,
 
-      isActive,
+//       isActive,
 
-      salePercentage,
-      saleEndDate,
-      saleStartDate,
+//       salePercentage,
+//       saleEndDate,
+//       saleStartDate,
 
-      categoryId: data.categoryId,
-      vendorId,
+//       categoryId: data.categoryId,
+//       vendorId,
 
-      isPublished: false,
+//       isPublished: false,
 
-      images: {
-        create: data.images.map(
-          (
-            image: string,
-            index: number
-          ) => ({
-            image,
-            isPrimary: index === 0,
-          })
-        ),
-      },
-    },
+//       images: {
+//         create: data.images.map(
+//           (
+//             image: string,
+//             index: number
+//           ) => ({
+//             image,
+//             isPrimary: index === 0,
+//           })
+//         ),
+//       },
+//     },
 
-    include: {
-      category: true,
-      vendor: true,
-      images: true,
-    },
-  });
-},
+//     include: {
+//       category: true,
+//       vendor: true,
+//       images: true,
+//     },
+//   });
+// },
 
   // createProduct: async (
   //   data: any,
@@ -676,6 +676,166 @@ export const vendorService = {
   //     },
   //   });
   // },
+
+    createProduct: async (
+  data: any,
+  vendorId: string,
+  role: string
+) => {
+  if (role !== "VENDOR") {
+    throw new AppError(
+      "Only vendors can create products",
+      403
+    );
+  }
+
+  const slug = slugify(data.title, {
+    lower: true,
+    strict: true,
+    trim: true,
+  });
+
+  const exists = await prisma.product.findFirst({
+    where: {
+      OR: [
+        { title: data.title },
+        { slug },
+      ],
+    },
+  });
+
+  if (exists) {
+    throw new AppError(
+      "Product already exists",
+      400
+    );
+  }
+
+  const category =
+    await prisma.category.findUnique({
+      where: {
+        id: data.categoryId,
+      },
+    });
+
+  if (!category) {
+    throw new AppError(
+      "Category not found",
+      404
+    );
+  }
+
+  const isActive =
+    data.isActive === "true";
+
+  const salePercentage =
+    data.salePercentage
+      ? Number(data.salePercentage)
+      : null;
+
+  const saleStartDate =
+    data.saleStartDate
+      ? new Date(data.saleStartDate)
+      : null;
+  
+  const saleEndDate =
+    data.saleEndDate
+      ? new Date(data.saleEndDate)
+      : null;
+
+  const hasSaleData =
+    salePercentage ||
+    saleStartDate ||
+    saleEndDate;
+
+  const allSaleData =
+    salePercentage &&
+    saleStartDate &&
+    saleEndDate;
+
+  if (hasSaleData && !allSaleData) {
+    throw new AppError(
+      "salePercentage, saleStartDate and saleEndDate are required together",
+      400
+    );
+  }
+
+  if (
+    salePercentage &&
+    (salePercentage <= 0 ||
+      salePercentage > 100)
+  ) {
+    throw new AppError(
+      "Sale percentage must be between 1 and 100",
+      400
+    );
+  }
+
+  if (
+    saleEndDate &&
+    saleEndDate <= new Date()
+  ) {
+    throw new AppError(
+      "Sale end date must be in the future",
+      400
+    );
+  }
+
+  if (
+    saleStartDate &&
+    saleEndDate &&
+    saleStartDate >= saleEndDate
+  ) {
+    throw new AppError(
+      "Sale start date must be before sale end date",
+      400
+    );
+  }
+
+  return prisma.product.create({
+  data: {
+    title: data.title,
+    slug,
+    description: data.description,
+    thumbnail: data.thumbnail,
+
+    isActive,
+
+    salePercentage,
+    saleEndDate,
+    saleStartDate,
+
+    categoryId: data.categoryId,
+    vendorId,
+
+    isPublished: false,
+
+    images: {
+      create: (data.images ?? []).map(
+        (
+          img: string | {
+            image: string;
+            isPrimary?: boolean;
+          },
+          index: number
+        ) => ({
+          image: typeof img === "string" ? img : img.image,
+          isPrimary:
+            typeof img === "string"
+              ? index === 0
+              : (img.isPrimary ?? index === 0),
+        })
+      ),
+    },
+  },
+
+  include: {
+    category: true,
+    vendor: true,
+    images: true,
+  },
+});
+},
 
   /*
   |--------------------------------------------------------------------------
