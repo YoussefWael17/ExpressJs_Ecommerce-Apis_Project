@@ -1,7 +1,7 @@
 
 import { BannerRequestStatus } from "../../generated/prisma/enums";
 import { prisma } from "../../lib/prisma";
-import { getIO } from "../../lib/socket";
+// import { getIO } from "../../lib/socket";
 import { AppError } from "../../utils/AppError";
 
 export const PromoBannerRequestService = {
@@ -102,9 +102,9 @@ export const PromoBannerRequestService = {
     });
 
     // Notify admins
-    getIO()
-      .to("admins")
-      .emit("new-promo-banner-request", request);
+    // getIO()
+    //   .to("admins")
+    //   .emit("new-promo-banner-request", request);
 
     return request;
   },
@@ -562,16 +562,16 @@ export const PromoBannerRequestService = {
       });
 
       // Notify the vendor after the transaction succeeds
-      getIO()
-        .to(`vendor:${promoBanner.vendorId}`)
-        .emit("promo-banner-request-approved", {
-          requestId,
-          productId: promoBanner.productId,
-          productTitle: promoBanner.product?.title,
-          status: BannerRequestStatus.APPROVED,
-          message: `Your promo banner request for "${promoBanner.product?.title}" has been approved.`,
-          promoBanner: promoBanner,
-        });
+      // getIO()
+      //   .to(`vendor:${promoBanner.vendorId}`)
+      //   .emit("promo-banner-request-approved", {
+      //     requestId,
+      //     productId: promoBanner.productId,
+      //     productTitle: promoBanner.product?.title,
+      //     status: BannerRequestStatus.APPROVED,
+      //     message: `Your promo banner request for "${promoBanner.product?.title}" has been approved.`,
+      //     promoBanner: promoBanner,
+      //   });
 
       return promoBanner;
     });
@@ -641,25 +641,25 @@ export const PromoBannerRequestService = {
 
       const room = `vendor:${rejectedRequest.vendorId}`;
 
-      const roomSockets = getIO().sockets.adapter.rooms.get(room);
+      // const roomSockets = getIO().sockets.adapter.rooms.get(room);
 
-      console.log("Rejecting promo banner request:", {
-        requestId,
-        vendorId: rejectedRequest.vendorId,
-        room,
-        connectedSocketsInRoom: roomSockets?.size ?? 0,
-      });
+      // console.log("Rejecting promo banner request:", {
+      //   requestId,
+      //   vendorId: rejectedRequest.vendorId,
+      //   room,
+      //   connectedSocketsInRoom: roomSockets?.size ?? 0,
+      // });
 
-      const io = getIO();
+      // const io = getIO();
 
-      io.to(room).emit("promo-banner-request-rejected", {
-        requestId,
-        productId: rejectedRequest.productId,
-        productTitle: rejectedRequest.product.title,
-        status: BannerRequestStatus.REJECTED,
-        message: `Your promo banner request for "${rejectedRequest.product.title}" has been rejected.`,
-        request: rejectedRequest,
-      });
+      // io.to(room).emit("promo-banner-request-rejected", {
+      //   requestId,
+      //   productId: rejectedRequest.productId,
+      //   productTitle: rejectedRequest.product.title,
+      //   status: BannerRequestStatus.REJECTED,
+      //   message: `Your promo banner request for "${rejectedRequest.product.title}" has been rejected.`,
+      //   request: rejectedRequest,
+      // });
 
       console.log("Rejection event emitted:", {
         event: "promo-banner-request-rejected",
@@ -722,12 +722,12 @@ export const PromoBannerRequestService = {
         },
       });
 
-    getIO()
-      .to("admins")
-      .emit(
-        "promo-banner-request-deleted",
-        deletedRequest
-      );
+    // getIO()
+    //   .to("admins")
+    //   .emit(
+    //     "promo-banner-request-deleted",
+    //     deletedRequest
+    //   );
 
     return deletedRequest;
   },

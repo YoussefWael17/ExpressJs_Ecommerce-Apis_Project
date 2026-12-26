@@ -148,118 +148,118 @@
 
 
 
-import { Server } from "socket.io";
-import jwt, { JwtPayload } from "jsonwebtoken";
-import type { Server as HttpServer } from "http";
+// import { Server } from "socket.io";
+// import jwt, { JwtPayload } from "jsonwebtoken";
+// import type { Server as HttpServer } from "http";
 
-type SocketUser = JwtPayload & {
-  id?: string;
-  userId?: string;
-  vendorId?: string;
-  role?: string;
-};
+// type SocketUser = JwtPayload & {
+//   id?: string;
+//   userId?: string;
+//   vendorId?: string;
+//   role?: string;
+// };
 
-let io: Server | undefined;
+// let io: Server | undefined;
 
-export const initSocket = (server: HttpServer): Server => {
-  io = new Server(server, {
-    cors: {
-      origin: "*", // في production، حدد دومين الـ frontend بدل *
-      methods: ["GET", "POST"],
-    },
-  });
+// export const initSocket = (server: HttpServer): Server => {
+//   io = new Server(server, {
+//     cors: {
+//       origin: "*", // في production، حدد دومين الـ frontend بدل *
+//       methods: ["GET", "POST"],
+//     },
+//   });
 
-  io.use((socket, next) => {
-    try {
-      const token = socket.handshake.auth?.token;
+//   io.use((socket, next) => {
+//     try {
+//       const token = socket.handshake.auth?.token;
 
-      if (typeof token !== "string" || !token) {
-        return next(new Error("Unauthorized: Missing token"));
-      }
+//       if (typeof token !== "string" || !token) {
+//         return next(new Error("Unauthorized: Missing token"));
+//       }
 
-      const decoded = jwt.verify(
-        token,
-        process.env.JWT_SECRET!
-      );
+//       const decoded = jwt.verify(
+//         token,
+//         process.env.JWT_SECRET!
+//       );
 
-      if (typeof decoded === "string") {
-        return next(new Error("Unauthorized: Invalid token payload"));
-      }
+//       if (typeof decoded === "string") {
+//         return next(new Error("Unauthorized: Invalid token payload"));
+//       }
 
-      const payload = decoded as SocketUser;
+//       const payload = decoded as SocketUser;
 
-      // يدعم أسماء الحقول المختلفة مؤقتًا
-      const userId = payload.id ?? payload.userId ?? payload.vendorId;
-      const role = payload.role;
+//       // يدعم أسماء الحقول المختلفة مؤقتًا
+//       const userId = payload.id ?? payload.userId ?? payload.vendorId;
+//       const role = payload.role;
 
-      if (!userId || !role) {
-        console.error("Socket JWT missing required claims:", {
-          hasId: Boolean(payload.id),
-          hasUserId: Boolean(payload.userId),
-          hasVendorId: Boolean(payload.vendorId),
-          hasRole: Boolean(role),
-        });
+//       if (!userId || !role) {
+//         console.error("Socket JWT missing required claims:", {
+//           hasId: Boolean(payload.id),
+//           hasUserId: Boolean(payload.userId),
+//           hasVendorId: Boolean(payload.vendorId),
+//           hasRole: Boolean(role),
+//         });
 
-        return next(new Error("Unauthorized: Missing user ID or role"));
-      }
+//         return next(new Error("Unauthorized: Missing user ID or role"));
+//       }
 
-      socket.data.user = {
-        id: userId,
-        role,
-      };
+//       socket.data.user = {
+//         id: userId,
+//         role,
+//       };
 
-      next();
-    } catch {
-      next(new Error("Unauthorized: Invalid token"));
-    }
-  });
+//       next();
+//     } catch {
+//       next(new Error("Unauthorized: Invalid token"));
+//     }
+//   });
 
-  io.on("connection", (socket) => {
-    const user = socket.data.user as {
-      id: string;
-      role: string;
-    };
+//   io.on("connection", (socket) => {
+//     const user = socket.data.user as {
+//       id: string;
+//       role: string;
+//     };
 
-    console.log("Client connected:", {
-      socketId: socket.id,
-      userId: user.id,
-      role: user.role,
-    });
+//     console.log("Client connected:", {
+//       socketId: socket.id,
+//       userId: user.id,
+//       role: user.role,
+//     });
 
-    if (user.role === "VENDOR") {
-      const room = `vendor:${user.id}`;
+//     if (user.role === "VENDOR") {
+//       const room = `vendor:${user.id}`;
 
-      socket.join(room);
+//       socket.join(room);
 
-      console.log("Vendor joined room:", {
-        socketId: socket.id,
-        userId: user.id,
-        room,
-        joined: socket.rooms.has(room),
-      });
-    }
+//       console.log("Vendor joined room:", {
+//         socketId: socket.id,
+//         userId: user.id,
+//         room,
+//         joined: socket.rooms.has(room),
+//       });
+//     }
 
-    if (user.role === "ADMIN") {
-      socket.join("admins");
-      console.log("Admin joined admins room");
-    }
+//     if (user.role === "ADMIN") {
+//       socket.join("admins");
+//       console.log("Admin joined admins room");
+//     }
 
-    socket.on("disconnect", (reason) => {
-      console.log("Client disconnected:", {
-        socketId: socket.id,
-        userId: user.id,
-        reason,
-      });
-    });
-  });
+//     socket.on("disconnect", (reason) => {
+//       console.log("Client disconnected:", {
+//         socketId: socket.id,
+//         userId: user.id,
+//         reason,
+//       });
+//     });
+//   });
 
-  return io;
-};
+//   return io;
+// };
 
-export const getIO = (): Server => {
-  if (!io) {
-    throw new Error("Socket.IO has not been initialized");
-  }
+// export const getIO = (): Server => {
+//   if (!io) {
+//     throw new Error("Socket.IO has not been initialized");
+//   }
 
-  return io;
-};
+//   return io;
+// };
