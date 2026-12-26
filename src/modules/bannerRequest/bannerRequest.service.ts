@@ -1,6 +1,6 @@
 import { BannerRequestStatus } from "../../generated/prisma/enums";
 import { prisma } from "../../lib/prisma";
-import { getIO } from "../../lib/socket";
+// import { getIO } from "../../lib/socket";
 import { AppError } from "../../utils/AppError";
 
 
@@ -30,7 +30,7 @@ export const BannerRequestService = {
             }
         });
 
-        getIO().to("admins").emit("new-banner-request", request);
+        // getIO().to("admins").emit("new-banner-request", request);
 
         return request;
     },
@@ -461,7 +461,7 @@ export const BannerRequestService = {
             },
         });
 
-        getIO().to("admins").emit("banner-request-deleted", deletedRequest);
+        // getIO().to("admins").emit("banner-request-deleted", deletedRequest);
 
         return deletedRequest;
     },
